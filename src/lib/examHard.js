@@ -27,10 +27,13 @@ export function hardOnly() {
 }
 
 /** How many questions of a hard paper stand before the number puzzle that ends every paper. */
-const HARD_QUESTIONS = 9;
+const HARD_QUESTIONS = 19;
 
 /** How many of them are the sayings of the language, the rest being calculations. */
-const HARD_SAYINGS = 4;
+const HARD_SAYINGS = 6;
+
+/** The whole length of a hard paper: its questions and the number puzzle that ends it. */
+export const HARD_PAPER = HARD_QUESTIONS + 1;
 
 /**
  * One hard calculation: figures of two digits multiplied together, a sum of two figures multiplied, or a

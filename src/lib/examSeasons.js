@@ -10,7 +10,7 @@ import { buildSetPaper } from './examSetPapers';
 import { buildTopUp } from './examTopUp';
 import { buildTopicPaper } from './examTopicPapers';
 import { THEME_SEASONS } from './examThemes';
-import { buildHardPaper, hardOnly } from './examHard';
+import { HARD_PAPER, buildHardPaper, hardOnly } from './examHard';
 import { shuffleBoard, slideSizeFor } from './slidePuzzle';
 
 /**
@@ -156,9 +156,12 @@ export function seasonByNo(no) {
   return EXAM_SEASONS.find((season) => season.no === no) || null;
 }
 
-/** How many questions an episode asks: ten, in every season and every episode alike. */
+/**
+ * How many questions an episode asks: ten, in every season and every episode alike — and twenty on a hard
+ * paper, which asks its own student twice over.
+ */
 export function episodeSize() {
-  return QUESTIONS_PER_EPISODE;
+  return hardOnly() ? HARD_PAPER : QUESTIONS_PER_EPISODE;
 }
 
 export function episodesInSeason(no) {

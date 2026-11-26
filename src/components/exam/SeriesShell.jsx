@@ -263,7 +263,7 @@ export default function SeriesShell({ open, onClose }) {
         <div className="exam-inner">
           <ExamHeader
             {...HEAD}
-            subtitle={`Learning & Challenges · ${shownSeasons} seasons · 10 questions per episode`}
+            subtitle={`Learning & Challenges · ${shownSeasons} seasons · ${episodeSize()} questions per episode`}
             onClose={onClose}
           />
 
