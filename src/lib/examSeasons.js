@@ -10,6 +10,7 @@ import { buildSetPaper } from './examSetPapers';
 import { buildTopUp } from './examTopUp';
 import { buildTopicPaper } from './examTopicPapers';
 import { THEME_SEASONS } from './examThemes';
+import { buildHardPaper, hardOnly } from './examHard';
 import { shuffleBoard, slideSizeFor } from './slidePuzzle';
 
 /**
@@ -253,9 +254,12 @@ function slideQuestion(seasonNo, episode, attempt = 0) {
  * question of every paper always stands.
  */
 export function buildEpisodePaper(seasonNo, episode, attempt = 0) {
+  const puzzle = slideQuestion(seasonNo, episode, attempt);
+  // A student set to the hard papers only is given the hardest questions of the examination in every
+  // episode of every season, with the number puzzle standing last as it always does.
+  if (hardOnly()) return [...buildHardPaper(seasonNo, episode), puzzle];
   const paper = paperOf(seasonNo, episode);
   if (!paper.length) return paper;
-  const puzzle = slideQuestion(seasonNo, episode, attempt);
   // A paper that already asks its whole count has its last place given to the number puzzle. A paper cut
   // a question short — the newest papers of the season of people — has the puzzle stood at its end
   // instead, so every episode of the examination asks its whole count of questions either way, and the

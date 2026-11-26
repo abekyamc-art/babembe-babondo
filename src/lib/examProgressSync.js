@@ -1,11 +1,14 @@
 import { base44 } from '@/api/base44Client';
 import { loadProgress, storeProgress, setProgressOwner, episodeKey, totalScore, episodesPassed } from '@/lib/examProgress';
 import { EXAM_SEASONS, episodesInSeason } from '@/lib/examSeasons';
+import { setHardStudent } from '@/lib/examHard';
 let owner = null;
 
 export async function loadStudentProgress() {
   owner = await base44.auth.isAuthenticated() ? await base44.auth.me() : null;
   setProgressOwner(owner?.id || 'guest');
+  // who is taking the paper decides whether the hard questions alone are put to them
+  setHardStudent(owner?.email);
   const local = loadProgress();
   if (!owner) return local;
   const [page, scores, dropped] = await Promise.all([
