@@ -7,8 +7,8 @@ import { buildHardMix } from '@/lib/examExtras';
  * The hard papers.
  *
  * A student named here meets the hardest questions the examination holds in every episode of every
- * season: the proverbs and the phrases of the language, asked both ways, and calculations of two steps
- * whose figures are larger than the sums of every day. Nothing else changes for them — their episodes,
+ * season: the proverbs and the phrases of the language, asked from their meaning back to their own
+ * Kibembe form, and calculations of two steps on figures of two digits. Nothing else changes for them — their episodes,
  * their marks, their prizes and their standing stand exactly as they do for everyone else, and the
  * sliding number puzzle still ends the paper.
  */
@@ -33,19 +33,31 @@ const HARD_QUESTIONS = 9;
 const HARD_SAYINGS = 4;
 
 /**
- * One calculation of two steps: a product with a figure added to it or taken from it, or a sum of two
- * figures multiplied. The figures move with the episode and with the place the question stands in, so
- * no two questions of one paper read alike, and an episode always draws its own paper again.
+ * One hard calculation: figures of two digits multiplied together, a sum of two figures multiplied, or a
+ * product divided by one of its own figures — so every question carries two steps of working, and the
+ * division always comes out whole. The figures move with the episode and with the place the question
+ * stands in, so no two questions of one paper read alike, and an episode always draws its own paper again.
  */
 function hardSum(seed, slot) {
-  const a = ((seed + slot * 3) % 11) + 4;
-  const b = ((seed + slot * 5) % 8) + 3;
-  const c = ((seed + slot * 7) % 9) + 2;
-  const kind = (seed + slot) % 3;
+  const a = ((seed + slot * 3) % 13) + 6;
+  const b = ((seed + slot * 5) % 9) + 4;
+  const c = ((seed + slot * 7) % 8) + 2;
+  const d = ((seed + slot * 11) % 7) + 3;
+  const kind = (seed + slot) % 4;
+
+  // a product written against a figure it divides by exactly, so the division has no remainder
+  const times = d * ((b % 5) + 2);
 
   const expression =
-    kind === 0 ? `${a} × ${b} + ${c}` : kind === 1 ? `${a} × ${b} − ${c}` : `(${a} + ${b}) × ${c}`;
-  const answer = kind === 0 ? a * b + c : kind === 1 ? a * b - c : (a + b) * c;
+    kind === 0
+      ? `${a} × ${b} + ${c}`
+      : kind === 1
+        ? `(${a} + ${b}) × ${c}`
+        : kind === 2
+          ? `${a} × ${b} − ${c}`
+          : `${a} × ${times} ÷ ${d}`;
+  const answer =
+    kind === 0 ? a * b + c : kind === 1 ? (a + b) * c : kind === 2 ? a * b - c : a * (times / d);
 
   return challengeQuestion(
     `hard:calc:${seed}:${slot}`,
@@ -54,7 +66,7 @@ function hardSum(seed, slot) {
     expression,
     ' = ?',
     answer,
-    [answer + 3, Math.max(1, answer - 4)],
+    [answer + c, Math.max(1, answer - b)],
     `${expression} = ${answer}.`,
     mathsPictureFor((seed + slot) * 2)
   );

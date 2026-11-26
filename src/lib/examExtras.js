@@ -441,14 +441,16 @@ const MASTER = (() => {
   return out;
 })();
 
-export function buildExtraMix(count, start = 0, avoid = [], lang = "", kinds = null) {
+export function buildExtraMix(count, start = 0, avoid = [], lang = "", kinds = null, ways = null) {
   if (!count || count <= 0) return [];
   const asked = new Set(avoid.map(form));
   const from = Math.max(0, start);
   const picked = [];
   // a run may be cut from one kind of question alone — the proverbs of the language, where a paper is
-  // made of the hardest questions the examination holds
-  const plans = kinds ? MASTER.filter((plan) => kinds.includes(plan.kind)) : MASTER;
+  // made of the hardest questions the examination holds — and from the harder way of asking it
+  const plans = MASTER.filter(
+    (plan) => (!kinds || kinds.includes(plan.kind)) && (!ways || ways.includes(plan.way))
+  );
 
   for (let step = 0; step < plans.length && picked.length < count; step += 1) {
     const at = (from + step) % plans.length;
@@ -472,7 +474,7 @@ export function buildExtraMix(count, start = 0, avoid = [], lang = "", kinds = n
  * cut in their own run where the paper before it left off. It is what a hard paper is made of.
  */
 export function buildHardMix(count, start = 0) {
-  return buildExtraMix(count, start, [], '', ['proverb', 'phrase']);
+  return buildExtraMix(count, start, [], '', ['proverb', 'phrase'], ['to_form']);
 }
 
 /** The confirmed numbers and the ways they are asked, for the examination's own reading of the document. */
