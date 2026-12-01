@@ -55,16 +55,21 @@ async function singSong(
   lengthMs: number,
   flow: any,
   key: string,
-  language: RapLang
+  language: RapLang,
+  style: string
 ) {
   const prompt = [
-    "An Afro-Zaga / Bongo Flava rap song whose lyrics are in " +
-      LANG_NAME[language] +
-      ", in the key of " +
-      key +
-      " at " +
-      bpm +
-      " BPM: a driving kick and clap, bongo tom rolls, a shaker on every sixteenth, a deep bass locked to that key, no long intro.",
+    // The style of the song is the one asked for — a drill take, or the studio's own Afro-Zaga sound
+    // when none is named — and the tempo, the key and the lyrics follow it.
+    (style
+      ? style + " whose lyrics are in " + LANG_NAME[language] + ", in the key of " + key + " at " + bpm + " BPM, no long intro."
+      : "An Afro-Zaga / Bongo Flava rap song whose lyrics are in " +
+        LANG_NAME[language] +
+        ", in the key of " +
+        key +
+        " at " +
+        bpm +
+        " BPM: a driving kick and clap, bongo tom rolls, a shaker on every sixteenth, a deep bass locked to that key, no long intro."),
     "Two voices: one lead voice SINGS and RAPS every line in pitch with the beat — a melodic sung hook and sung verses, " +
       flow.delivery +
       ".",
@@ -165,6 +170,8 @@ export default async function (req: Request): Promise<Response> {
     const flow = flowOf(payload?.flow);
     const language = rapLang(payload?.language);
     const key = clean(payload?.key, 24) || "A minor";
+    // the sound the take is made in, when one is named: a drill beat, a trap beat, the studio's own
+    const style = clean(payload?.style, 400);
 
     const seconds = (lines.length * 4 * 60) / bpm;
     const lengthMs = Math.min(MAX_MS, Math.max(MIN_MS, Math.round(seconds * 1000)));
@@ -174,7 +181,7 @@ export default async function (req: Request): Promise<Response> {
     // The singing voice is only ever asked for a sung performance. There is no reading of the
     // lines behind it: a take either comes back sung, or it does not come back at all.
     if (voice === "sing") {
-      const sung = await singSong(apiKey, bpm, lyrics, lengthMs, flow, key, language);
+      const sung = await singSong(apiKey, bpm, lyrics, lengthMs, flow, key, language, style);
       if (!sung) return Response.json({ error: UNAVAILABLE }, { status: 502 });
 
       const songUrl = await store(base44, sung, "take.mp3");
